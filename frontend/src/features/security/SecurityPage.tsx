@@ -16,10 +16,10 @@ import {
   fetchLoginHistory,
   fetchMe,
   fetchSessions,
-  revokeSession,
   rotateRecoveryKey,
 } from '../auth/authApi';
 import { RecoveryKeyScreen } from '../auth/RecoveryKeyScreen';
+import { DeviceList } from './DeviceList';
 import './SecurityPage.css';
 
 function errorMessage(err: unknown, fallback: string): string {
@@ -313,73 +313,17 @@ function SessionsCard() {
   const { t } = useTranslation('dashboard');
   const queryClient = useQueryClient();
   const { data: sessions } = useQuery({ queryKey: ['sessions'], queryFn: fetchSessions });
-  const [passwordFor, setPasswordFor] = useState<string | null>(null);
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-
-  const revoke = useMutation({
-    mutationFn: ({ id, pw }: { id: string; pw?: string }) => revokeSession(id, pw),
-    onSuccess: () => {
-      setPasswordFor(null);
-      setPassword('');
-      setError(null);
-      void queryClient.invalidateQueries({ queryKey: ['sessions'] });
-    },
-    onError: (err) => setError(errorMessage(err, t('common:errors.generic'))),
-  });
 
   return (
     <Card>
       <h2>{t('security.sessions.title')}</h2>
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      {!sessions?.length ? <p className="muted">{t('security.sessions.empty')}</p> : null}
-      <ul className="security-sessions">
-        {sessions?.map((session) => (
-          <li key={session.id} className="security-sessions__item">
-            <div>
-              <p>
-                {session.deviceLabel ?? session.userAgent ?? '—'}{' '}
-                {session.isCurrent ? <strong>· {t('security.sessions.current')}</strong> : null}
-                {session.deviceTrusted ? <span className="muted"> · {t('security.sessions.trusted')}</span> : null}
-              </p>
-              <p className="muted">
-                {session.ipAddress} · {t('security.sessions.lastActive')}:{' '}
-                {new Date(session.lastActiveAt).toLocaleString()}
-              </p>
-              {passwordFor === session.id ? (
-                <form
-                  className="stack"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    revoke.mutate({ id: session.id, pw: password });
-                  }}
-                >
-                  <Input
-                    label={t('security.sessions.revokeCurrentNeedsPassword')}
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <Button type="submit" variant="secondary" busy={revoke.isPending}>
-                    {t('security.sessions.revoke')}
-                  </Button>
-                </form>
-              ) : (
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    session.isCurrent ? setPasswordFor(session.id) : revoke.mutate({ id: session.id })
-                  }
-                >
-                  {t('security.sessions.revoke')}
-                </Button>
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
+      <DeviceList
+        sessions={sessions ?? []}
+        onRevoked={() => {
+          void queryClient.invalidateQueries({ queryKey: ['sessions'] });
+          void queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+        }}
+      />
     </Card>
   );
 }

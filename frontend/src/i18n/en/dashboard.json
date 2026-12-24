@@ -11,12 +11,66 @@
   },
   "securityScore": {
     "title": "Security checklist",
-    "recoveryKeySaved": "Recovery Key saved",
-    "twoFactor": "Two-factor authentication",
-    "enabled": "Enabled",
-    "notEnabled": "Not enabled",
-    "enableNow": "Enable now"
+    "summary": "{{passed}} of {{total}} done",
+    "done": "Done",
+    "todo": "To do",
+    "checks": {
+      "recovery_key_acknowledged": "Recovery Key saved",
+      "two_factor": "Two-factor authentication",
+      "emergency_contact": "Emergency contact set",
+      "devices_reviewed": "Devices reviewed recently"
+    },
+    "fix": {
+      "two_factor": "Set it up",
+      "emergency_contact": "Add one",
+      "devices_reviewed": "Review them below"
+    }
   },
+  "recipients": {
+    "title": "Recipients",
+    "empty": "No recipients yet.",
+    "manage": "Manage recipients",
+    "status": {
+      "ready": "Ready to deliver",
+      "empty": "Nothing written yet",
+      "unknown": "Status unavailable"
+    },
+    "itemCount": "Items: {{n}}",
+    "fileCount": "Files: {{n}}",
+    "emergency": "Emergency contact",
+    "unreadableName": "Unreadable name",
+    "integrity": "A name here could not be decrypted and may have been altered. Open Recipients to check it."
+  },
+  "items": {
+    "title": "Messages and files",
+    "empty": "Nothing written yet.",
+    "message": "Message",
+    "file_bundle": "Files",
+    "fileCount": "Files: {{n}}",
+    "noFiles": "No files",
+    "forRecipient": "For {{name}}",
+    "unreadable": "Unreadable entry",
+    "open": "Open"
+  },
+  "storage": {
+    "title": "Storage",
+    "inItems": "In your items: {{size}}.",
+    "rest": "The other {{size}} is unfinished uploads and deleted files waiting to be erased."
+  },
+  "devices": {
+    "title": "Trusted devices",
+    "explain": "Every device signed in to your account. Sign out any you don't recognise.",
+    "reviewed": "These are all my devices",
+    "reviewedDone": "Thanks — your device review is noted.",
+    "reviewError": "Could not save your review. Try again."
+  },
+  "locked": {
+    "title": "Your vault is locked",
+    "body": "Names and titles are encrypted, and the vault locks when the page reloads. Unlock it on the Recipients page to see them here.",
+    "cta": "Go to Recipients",
+    "counts": "Recipients: {{recipients}} · Items: {{items}}"
+  },
+  "loadError": "The dashboard could not be loaded. Try again in a moment.",
   "security": {
     "title": "Security",
     "changePassword": {

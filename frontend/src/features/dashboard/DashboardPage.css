@@ -43,3 +43,78 @@
   content: '✓';
   color: var(--success);
 }
+
+@media (min-width: 720px) {
+  .dashboard-grid__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.dashboard-score {
+  font-size: var(--font-size-lg);
+  margin-block-end: var(--space-2);
+}
+
+.dashboard-checklist__state {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.dashboard-rows {
+  list-style: none;
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dashboard-rows__item {
+  border-block-end: 1px solid var(--charcoal);
+  padding-block-end: var(--space-2);
+}
+
+.dashboard-rows__item:last-child {
+  border-block-end: none;
+  padding-block-end: 0;
+}
+
+.dashboard-rows__main {
+  overflow-wrap: anywhere;
+}
+
+.dashboard-rows__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--font-size-sm);
+  margin-block-start: var(--space-1);
+}
+
+.dashboard-badge {
+  margin-inline-start: var(--space-2);
+  font-size: var(--font-size-xs);
+  border: 1px solid var(--warning);
+  border-radius: 999px;
+  padding: 2px var(--space-2);
+  white-space: nowrap;
+}
+
+/* The status is always words as well; the icon is a second cue, never the only one. */
+.dashboard-status::before {
+  margin-inline-end: var(--space-1);
+}
+
+.dashboard-status--ready {
+  color: var(--text-primary);
+}
+
+.dashboard-status--ready::before {
+  content: '✓';
+  color: var(--success);
+}
+
+.dashboard-status--empty::before,
+.dashboard-status--unknown::before {
+  content: '○';
+}

@@ -144,3 +144,36 @@ export interface ApiError {
   message: string;
   fields: Record<string, string[]>;
 }
+
+/**
+ * GET /dashboard (docs/08_API_Specification.md, Decision #32). Names and titles are still
+ * sealed; the client opens them. `status` is derived by the server — treat a value this
+ * client doesn't know as neutral (Phase 3 adds delivery states).
+ */
+export interface DashboardRecipientRecord {
+  id: number;
+  nameEnc: string;
+  relationshipEnc: string;
+  preferredMethods: DeliveryMethod[];
+  isEmergencyContact: boolean;
+  status: string;
+  itemCount: number;
+  attachmentCount: number;
+  attachmentBytes: number;
+}
+
+export interface DashboardItemRecord extends VaultItemSummaryRecord {
+  attachmentCount: number;
+  attachmentBytes: number;
+}
+
+export type SecurityCheckKey = 'recovery_key_acknowledged' | 'two_factor' | 'emergency_contact' | 'devices_reviewed';
+
+export interface DashboardRecord {
+  checkin: { state: string; lastCheckInAt: string | null; nextCheckInDueAt: string | null };
+  recipients: DashboardRecipientRecord[];
+  items: DashboardItemRecord[];
+  storage: StorageUsage;
+  security: { passed: number; total: number; checks: Array<{ key: SecurityCheckKey; passed: boolean }> };
+  devices: SessionEntry[];
+}
