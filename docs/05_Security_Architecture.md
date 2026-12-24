@@ -227,8 +227,9 @@ client-reported integrity failures — a GCM/format check that failed in the bro
 item, attachment or sealed field (`integrity.check_failed`, `event_source: client`; IDs and
 enumerated codes only, never text — `06_Cryptography.md` §9, Decision #31),
 emergency-contact change, check-in, all check-in-engine state
-transitions, delivery trigger and each per-recipient delivery, session revocation, admin
-actions. Each row: `user_id`, `actor_type` (user/system/emergency_contact/admin), `event_type`,
+transitions, delivery trigger and each per-recipient delivery, session revocation and the
+owner's "I reviewed my devices" confirmation (`session.devices_reviewed`, no metadata —
+Decision #32), admin actions. Each row: `user_id`, `actor_type` (user/system/emergency_contact/admin), `event_type`,
 `metadata` (JSON, no secrets), `ip_address`, `created_at`. Retained minimum 1 year (`NFR-4`),
 never hard-deleted even if the account is deleted (retained per §21 data-retention policy,
 anonymized to remove PII beyond what's needed for a legal/abuse record).

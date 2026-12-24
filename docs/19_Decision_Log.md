@@ -1059,3 +1059,71 @@ becoming a way to spam or forge audit entries.
   entry is labelled `event_source: client` so a reviewer reads it as a claim.
 
 No promised property is weakened; `05` §17 gains the event type.
+
+
+---
+
+## Decision #32 — Dashboard: one aggregate of sealed data, derived recipient status, attachment-only item storage, a checklist-style security score ✅
+
+**Context:** `01` DASH-1…6 and CHECKIN-8 leave four things open for Phase 2e: what
+"per-recipient status" means before delivery exists (Phase 3), what "storage per item" counts,
+how the "security score" is computed, and what "trusted devices reviewed" means. The check-in
+engine is Phase 3, so DASH-1 is a placeholder now.
+
+**Decided:**
+- **`GET /dashboard`** (auth, active account) returns one aggregate, so the page needs one
+  request. Everything the server cannot read stays sealed — recipient `name_enc` /
+  `relationship_enc` and item `title_enc` / `content_key_wrapped` go back as the same
+  envelopes the list endpoints return, and the browser opens them with the Master Key
+  (`AI_RULES.md` #13). Item entries never carry a body.
+- **Check-in (DASH-1, CHECKIN-8):** `checkin: { state: "not_configured", last_check_in_at: null,
+  next_check_in_due_at: null }`. The page shows the existing honest placeholder. Phase 3
+  fills the same keys without changing the shape. Per `03` §7 no grace-period or trigger
+  timing will ever be placed in this object.
+- **Recipient status (DASH-2)** is derived from what exists now, not stored: `ready` (at least
+  one live item to deliver) or `empty` (none). Each recipient also reports `item_count`,
+  `attachment_count`, `attachment_bytes` and the existing `is_emergency_contact` and
+  `preferred_methods`. Reachability needs no status of its own: a recipient without any
+  contact route cannot be saved (`08` `/recipients`). Phase 3 adds delivery states as new
+  enum values; clients must treat an unknown status as neutral.
+- **Storage per item (DASH-3)** is the **ciphertext bytes of the item's completed, live
+  attachments** (and their count) — the same unit the quota uses (Decision #19). Message text
+  is bounded by Decision #17's caps and is not part of the quota, so it is not counted.
+  The per-item numbers can therefore sum to less than the quota figure: `storage.used_bytes`
+  also holds uploads still in progress (reservations) and deleted files awaiting purge
+  (Decision #26). The page says so rather than hiding the gap.
+- **Storage total (DASH-4)** is the existing `StorageUsageDto` (limit from config, never a
+  client constant).
+- **Security score (DASH-5)** is a checklist, not a weighted number, so it cannot be gamed or
+  misread: `{ passed, total, checks: [{ key, passed }] }` with four checks —
+  `recovery_key_acknowledged`, `two_factor`, `emergency_contact` (one is set), and
+  `devices_reviewed`. The UI shows "3 of 4" and one line per check with a link to fix it.
+  Unfinished (`pending`) accounts cannot reach the dashboard, so the first check is always
+  true there; it stays in the list because a future status could change that.
+- **"Devices reviewed" (DASH-5)** is an explicit act: a new nullable `users.devices_reviewed_at`
+  and `POST /auth/sessions/reviewed` ("these are all my devices"), audit event
+  `session.devices_reviewed`. The check passes for `legacyvault.devices_review_days` (default
+  **90**) after that, then lapses so the nudge returns. Merely opening a page does not count as
+  a review, and revoking a session does not either.
+- **Trusted devices (DASH-6)** are the existing session list (`GET /auth/sessions` shape, same
+  hashed IDs) embedded in the aggregate; revoking uses the existing `DELETE /auth/sessions/{id}`
+  with its existing rules (password only for the current session).
+- **Locked vault:** after a page reload the Master Key is gone (Decision #12). The dashboard
+  still shows check-in, storage, score and devices — none of which need the key — and replaces
+  the recipient and item lists with counts and a link to unlock on `/recipients`. It does not
+  grow a second unlock form.
+- **Not surfaced:** recent `integrity.check_failed` entries stay out of the dashboard. They
+  are unverifiable client claims (Decision #31); the owner already sees the warning on the
+  page where the failure happened. Revisit in Phase 4 with the audit-log viewer.
+
+**Alternatives considered:** a numeric 0–100 score with weights (false precision for four
+yes/no facts); counting the device list as "reviewed" when it is viewed (a score that rises
+by looking at a page proves nothing); one request per section (more round trips on shared
+hosting and four loading states); storing recipient status in a column (it would drift from
+the items it summarises).
+
+No promised property is weakened: the aggregate adds no new plaintext about vault content —
+only counts and byte sizes the server already stores in the clear for quota and routing.
+
+**What changes:** `01` (DASH-1…6 notes), `07` (`users.devices_reviewed_at`), `08`
+(`GET /dashboard`, `POST /auth/sessions/reviewed`), `05` §17 (event type), `17` roadmap.

@@ -23,6 +23,7 @@ version) — see `06_Cryptography.md` for what's encrypted and why.
 | failed_login_count | SMALLINT UNSIGNED DEFAULT 0 | Reset on success |
 | locked_until | TIMESTAMP NULL | Backoff enforcement |
 | recovery_key_acknowledged_at | TIMESTAMP NULL | Blocks `pending`→`active` until set |
+| devices_reviewed_at | TIMESTAMP NULL | When the owner last confirmed "these are all my devices" (`POST /auth/sessions/reviewed`). Feeds the dashboard security score for `legacyvault.devices_review_days` (default 90), then lapses — Decision #32 |
 | created_at, updated_at, deleted_at | TIMESTAMP | |
 
 **Indexes:** UNIQUE(email). INDEX(status) — used heavily by the check-in sweep.

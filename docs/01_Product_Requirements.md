@@ -96,6 +96,12 @@ Each requirement is tagged `MUST` (v1 blocking), `SHOULD` (v1 target, can slip t
 | DASH-5 | Security score (2FA on/off, recovery key acknowledged, trusted devices reviewed, etc.) | SHOULD | 2 |
 | DASH-6 | Trusted devices list with revoke action | MUST | 2 |
 
+> **Phase 2e notes (Decision #32):** DASH-1 is a placeholder until Phase 3. DASH-2 status is
+> derived (`ready` = has a live item, `empty`) until delivery states exist. DASH-3 counts the
+> item's attachment ciphertext bytes (the quota's unit). DASH-5 is a four-item checklist —
+> Recovery Key, 2FA, emergency contact, devices reviewed in the last 90 days — shown as
+> "n of 4", not a weighted number.
+
 ## 9. Localization & Accessibility
 
 | ID | Requirement | Priority | Phase |

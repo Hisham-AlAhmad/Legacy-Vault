@@ -31,6 +31,7 @@
 | POST `/auth/password/change` | Change password (authenticated) |
 | GET `/auth/sessions` | List trusted devices/sessions (session IDs exposed only as SHA-256 hashes) |
 | DELETE `/auth/sessions/{id}` | Revoke a session (`id` = the hash from the list; password required when revoking the current session) |
+| POST `/auth/sessions/reviewed` | Confirm "these are all my devices" (feeds the dashboard security score; Phase 2e — Decision #32) |
 | GET `/auth/login-history` | Login history (AUTH-7), served from the audit log |
 | POST `/vault/recovery-key/acknowledge` | Confirm the Recovery Key was saved; finalizes registration (`pending`→`active`, Flow 1 step 4) |
 | POST `/vault/recovery-key/verify` | Begin recovery: returns the recovery-wrapped Master Key for client-side unwrap (the server can't verify the key itself — it never has it; a wrong key fails the client-side GCM tag check) |
@@ -61,7 +62,7 @@ fewer partially-authenticated intermediate state to secure.
 | POST `/trash/recipients/{id}/restore` · `/trash/items/{uuid}/restore` · `/trash/attachments/{uuid}/restore` | Undo a deletion |
 | DELETE `/trash/recipients/{id}` · `/trash/items/{uuid}` · `/trash/attachments/{uuid}` | Erase a deleted entry now (irreversible; step-up: `password` in body) |
 | POST `/vault/integrity-events` | Report client-side decryption/integrity failures to the audit log (IDs and codes only; Phase 2d) |
-| GET `/dashboard` | Aggregated dashboard data |
+| GET `/dashboard` | Aggregated dashboard data (Phase 2e — Decision #32) |
 | GET `/checkin` | Current check-in state |
 | POST `/checkin` | Perform a check-in |
 | POST `/checkin/settings` | Update interval |
@@ -460,6 +461,55 @@ caller's own items, attachments or sealed fields, so it lands in the audit log
   `kind`, `part`, `reason`, `surface`, `item_id` / `attachment_id` / `recipient_id`
   (for items and attachments, `recipient_id` is read from the database row) and
   `event_source: "client"`.
+
+### GET `/dashboard` · POST `/auth/sessions/reviewed` (Phase 2e)
+
+Decision #32. One aggregate for the dashboard (DASH-1…6, CHECKIN-8). Everything the server
+cannot read stays sealed; the browser opens it with the Master Key. Nothing here includes
+a message body, a contact detail or a filename.
+
+- **GET `/dashboard`** (auth, active account) → `200`:
+  ```json
+  {
+    "checkin": { "state": "not_configured", "last_check_in_at": null, "next_check_in_due_at": null },
+    "recipients": [
+      { "id": 7, "name_enc": "base64", "relationship_enc": "base64",
+        "preferred_methods": ["email"], "is_emergency_contact": false,
+        "status": "ready", "item_count": 2, "attachment_count": 3, "attachment_bytes": 48211 }
+    ],
+    "items": [
+      { "id": "3f0c…", "recipient_id": 7, "item_type": "file_bundle", "title_enc": "base64",
+        "content_key_wrapped": "base64", "aad_version": 1, "position": 0,
+        "created_at": "…", "updated_at": "…", "attachment_count": 3, "attachment_bytes": 48211 }
+    ],
+    "storage": { "limit_bytes": 10485760, "used_bytes": 48211, "trashed_bytes": 0 },
+    "security": { "passed": 2, "total": 4, "checks": [
+      { "key": "recovery_key_acknowledged", "passed": true },
+      { "key": "two_factor", "passed": false },
+      { "key": "emergency_contact", "passed": true },
+      { "key": "devices_reviewed", "passed": false } ] },
+    "devices": [ { "id": "sha256…", "is_current": true, "ip_address": "…", "user_agent": "…",
+                   "last_active_at": "…", "device_label": null, "device_trusted": false } ]
+  }
+  ```
+  - `checkin` is a placeholder until Phase 3 (same keys then). It never carries grace-period
+    or trigger timing (`03` §7).
+  - `recipients` oldest first. `status` is derived: `ready` (at least one live item) or
+    `empty`. Phase 3 adds delivery states; clients treat an unknown value as neutral.
+  - `items` ordered by recipient, then the owner's position. Same sealed fields as
+    `GET /recipients/{id}/items` (no body). `attachment_*` count **completed, live**
+    attachments only, in ciphertext bytes (the quota's unit). So the item figures can sum to
+    less than `storage.used_bytes`, which also holds unfinished uploads and files awaiting
+    purge (Decision #26).
+  - `security.checks` is fixed at four entries; `passed` / `total` is the score
+    (no weighting). `devices_reviewed` passes for `legacyvault.devices_review_days` after
+    the last confirmation.
+  - `devices` is exactly the `GET /auth/sessions` list; revoke with the existing
+    `DELETE /auth/sessions/{id}`.
+  - Deleted recipients, items and attachments are not listed.
+- **POST `/auth/sessions/reviewed`** (auth, CSRF; no body) → `200 { "ok": true }`. Sets
+  `users.devices_reviewed_at = now`. **Audit:** `session.devices_reviewed` (no metadata).
+  Merely listing or revoking sessions does not count as a review.
 
 ### GET `/checkin/confirm/{token}` (Signed-link)
 
