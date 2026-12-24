@@ -16,7 +16,7 @@ ciphertext and wrapped keys; one audited code path (the delivery trigger) can un
 | `backend/` | Laravel 12 API (`app/Actions`, `app/Services/Crypto`, `app/DTOs`, …) |
 | `frontend/` | React 19 + TypeScript + Vite SPA (`src/crypto` is the security-critical core) |
 
-## Status: Phase 1 done · Phase 2 (Core) in progress — sub-phases 2a–2d done, 2e next
+## Status: Phase 1 done · Phase 2 (Core) in progress — sub-phases 2a–2e done, 2f next
 
 Registration/login with the full client-side key hierarchy (Master Key, PDK/RDK wraps,
 Recovery Key), the Server Wrap Key mechanism end-to-end, TOTP 2FA + backup codes, trusted
@@ -69,6 +69,15 @@ HTML is sanitized again at render. Anything that fails its integrity check is sh
 log through a bounded endpoint that accepts IDs and codes only
 (`docs/19_Decision_Log.md` Decisions #30–#31). Details:
 [`docs/progress/phase-2d.md`](docs/progress/phase-2d.md).
+
+**2e — Dashboard** is done: one request (`GET /dashboard`) feeds the page. It shows the
+check-in panel (a placeholder until Phase 3), the recipients with a status, every message
+and file collection with the storage its files use, storage against the 10 MB limit, a
+four-item security checklist (Recovery Key, two-factor, emergency contact, devices
+reviewed) and the trusted devices with sign-out. Names and titles reach the browser
+sealed and are opened there; after a page reload the vault is locked, and the lists say so
+instead of showing anything (`docs/19_Decision_Log.md` Decision #32). Details:
+[`docs/progress/phase-2e.md`](docs/progress/phase-2e.md).
 
 ## Local development (Windows / XAMPP)
 
@@ -128,5 +137,5 @@ npm run build && npm run lint
 ## Working method
 
 One phase at a time (`docs/17_Roadmap.md`), docs updated in the same change as any
-implementation drift (`AI_RULES.md` #9). Next up: **Phase 2e — Dashboard**
-(start from [`docs/progress/phase-2d.md`](docs/progress/phase-2d.md); the session handoff note is kept locally and is not in git).
+implementation drift (`AI_RULES.md` #9). Next up: **Phase 2f — Export/import and the Phase 2 exit review**
+(start from [`docs/progress/phase-2e.md`](docs/progress/phase-2e.md); the session handoff note is kept locally and is not in git).
