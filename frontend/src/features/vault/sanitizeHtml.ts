@@ -71,6 +71,11 @@ purifier.addHook('afterSanitizeAttributes', (node) => {
 export function sanitizeHtml(dirty: string): string {
   const fragment = purifier.sanitize(dirty, CONFIG);
 
+  // DOMPurify's types now allow null here. Fail closed: no output, never the raw input.
+  if (fragment === null) {
+    return '';
+  }
+
   // A link that lost its href (disallowed scheme) is just text — drop the dead <a>.
   fragment.querySelectorAll('a:not([href])').forEach((anchor) => {
     anchor.replaceWith(...Array.from(anchor.childNodes));
