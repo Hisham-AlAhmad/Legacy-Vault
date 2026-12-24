@@ -97,6 +97,12 @@ return [
     ],
 
     /*
+     * How long "I reviewed my trusted devices" counts towards the dashboard security
+     * score before the nudge returns (docs/19_Decision_Log.md Decision #32).
+     */
+    'devices_review_days' => 90,
+
+    /*
      * Client-reported integrity failures (docs/19_Decision_Log.md Decision #31). The
      * server can't verify a report, so it bounds how many can be written: requests per
      * hour (limiter `integrity-reports`), events per request, recorded events per user per

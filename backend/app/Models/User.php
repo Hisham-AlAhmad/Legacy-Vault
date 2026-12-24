@@ -63,6 +63,7 @@ class User extends Authenticatable
             'failed_login_count' => 'integer',
             'locked_until' => 'datetime',
             'recovery_key_acknowledged_at' => 'datetime',
+            'devices_reviewed_at' => 'datetime',
         ];
     }
 

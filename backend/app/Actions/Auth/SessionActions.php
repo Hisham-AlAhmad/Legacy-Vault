@@ -75,6 +75,18 @@ final class SessionActions
         ], $request->ip());
     }
 
+    /**
+     * "These are all my devices" — the explicit act behind the dashboard's devices check
+     * (Decision #32). Only the time is stored; when the review lapses is read from
+     * `legacyvault.devices_review_days`. Audit: session.devices_reviewed.
+     */
+    public function markReviewed(User $user, Request $request): void
+    {
+        $user->forceFill(['devices_reviewed_at' => now()])->save();
+
+        $this->audit->log($user->id, 'user', 'session.devices_reviewed', [], $request->ip());
+    }
+
     /** The database session driver serializes session data into `payload`. */
     private static function deviceIdFromPayload(string $payload): ?int
     {

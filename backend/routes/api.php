@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\EmergencyContactController;
 use App\Http\Controllers\Api\V1\IntegrityEventController;
 use App\Http\Controllers\Api\V1\PasswordController;
@@ -39,6 +40,7 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/auth/2fa/disable', [TwoFactorController::class, 'disable']);
 
         Route::get('/auth/sessions', [SessionController::class, 'index']);
+        Route::post('/auth/sessions/reviewed', [SessionController::class, 'reviewed']);
         Route::delete('/auth/sessions/{idHash}', [SessionController::class, 'destroy']);
         Route::get('/auth/login-history', [SessionController::class, 'loginHistory']);
 
@@ -51,6 +53,9 @@ Route::prefix('v1')->group(function (): void {
         // through them (docs/05_Security_Architecture.md §3, §12).
         Route::middleware('account.active')->group(function (): void {
             Route::post('/vault/unlock', [VaultController::class, 'unlock'])->middleware('throttle:step-up');
+
+            // Dashboard aggregate — one request, sealed fields stay sealed (Decision #32).
+            Route::get('/dashboard', [DashboardController::class, 'show']);
 
             Route::get('/recipients', [RecipientController::class, 'index']);
             Route::post('/recipients', [RecipientController::class, 'store']);

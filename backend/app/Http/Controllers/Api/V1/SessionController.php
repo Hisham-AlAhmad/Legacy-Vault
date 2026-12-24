@@ -23,6 +23,14 @@ class SessionController extends Controller
         return response()->json(['sessions' => $this->sessions->list($request->user(), $request)]);
     }
 
+    /** POST /api/v1/auth/sessions/reviewed — Audit: session.devices_reviewed. */
+    public function reviewed(Request $request): JsonResponse
+    {
+        $this->sessions->markReviewed($request->user(), $request);
+
+        return response()->json(['ok' => true]);
+    }
+
     /** DELETE /api/v1/auth/sessions/{idHash} — Audit: session.revoked. */
     public function destroy(RevokeSessionRequest $request, string $idHash): JsonResponse
     {
