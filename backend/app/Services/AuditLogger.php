@@ -42,6 +42,8 @@ final class AuditLogger
         // Phase 2c — attachment IDs, sizes and counts only, never filenames or types.
         'attachment_id',
         'attachment_count',
+        // Phase 2f — backup export/import: counts only.
+        'recipient_count',
         'size_bytes',
         'chunk_count',
         // Phase 2d — client-reported integrity failures: enumerated codes only, never text.

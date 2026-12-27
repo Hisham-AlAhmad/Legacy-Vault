@@ -160,6 +160,18 @@ class AppServiceProvider extends ServiceProvider
                 ->by('integrity-reports:'.($request->user()?->id ?? $request->ip()));
         });
 
+        // Backup export and import preflight; the batch attachment declaration has its own
+        // bucket (docs/19_Decision_Log.md Decision #33).
+        RateLimiter::for('backup', function (Request $request): Limit {
+            return Limit::perHour((int) config('legacyvault.backup.requests_per_hour'))
+                ->by('backup:'.($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('backup-declare', function (Request $request): Limit {
+            return Limit::perHour((int) config('legacyvault.backup.declare_requests_per_hour'))
+                ->by('backup-declare:'.($request->user()?->id ?? $request->ip()));
+        });
+
         RateLimiter::for('api-user', function (Request $request): Limit {
             return Limit::perMinute(120)->by('api:'.($request->user()?->id ?? $request->ip()));
         });

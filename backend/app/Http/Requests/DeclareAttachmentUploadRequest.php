@@ -27,6 +27,16 @@ class DeclareAttachmentUploadRequest extends FormRequest
 
     public function rules(): array
     {
+        return self::declarationRules();
+    }
+
+    /**
+     * Field rules of one declaration, shared with the import batch.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function declarationRules(): array
+    {
         return [
             'id' => ['required', 'string', 'regex:'.VaultItem::UUID_PATTERN],
             'filename_enc' => ['required', 'string', new SealedField((int) config('legacyvault.attachments.max_filename_bytes'))],
@@ -62,8 +72,12 @@ class DeclareAttachmentUploadRequest extends FormRequest
 
     public function toData(): NewAttachmentData
     {
-        $validated = $this->validated();
+        return self::dataFrom($this->validated());
+    }
 
+    /** @param array<string, mixed> $validated */
+    public static function dataFrom(array $validated): NewAttachmentData
+    {
         return new NewAttachmentData(
             uuid: $validated['id'],
             filenameEnc: base64_decode($validated['filename_enc'], true),

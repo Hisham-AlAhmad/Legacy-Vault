@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\V1\AttachmentController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BackupController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\EmergencyContactController;
 use App\Http\Controllers\Api\V1\IntegrityEventController;
@@ -95,6 +96,12 @@ Route::prefix('v1')->group(function (): void {
             // Client-reported integrity failures — IDs and enumerated codes only, bounded
             // by a request limiter, an event budget and dedup (Decision #31).
             Route::post('/vault/integrity-events', [IntegrityEventController::class, 'store'])->middleware('throttle:integrity-reports');
+
+            // Backup — the file is built and opened in the browser (Decision #33). Export
+            // releases wrapped key copies, so it needs the password again.
+            Route::post('/backup/export', [BackupController::class, 'export'])->middleware('throttle:backup');
+            Route::post('/backup/import', [BackupController::class, 'preflight'])->middleware('throttle:backup');
+            Route::post('/backup/import/attachments', [BackupController::class, 'declareAttachments'])->middleware('throttle:backup-declare');
 
             Route::get('/emergency-contact', [EmergencyContactController::class, 'show']);
             Route::post('/emergency-contact', [EmergencyContactController::class, 'store']);

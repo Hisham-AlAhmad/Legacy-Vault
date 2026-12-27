@@ -87,6 +87,15 @@ return [
     ],
 
     /*
+     * Backup export/import (docs/19_Decision_Log.md Decision #33). `declare` covers the
+     * batch attachment declaration used only by import (100 files per request).
+     */
+    'backup' => [
+        'requests_per_hour' => 10,
+        'declare_requests_per_hour' => 30,
+    ],
+
+    /*
      * Soft-delete undo window and the scheduled purge (Decisions #18, #28, #29).
      * The purge runs hourly in short, time-boxed batches (AI_RULES.md #16).
      */
