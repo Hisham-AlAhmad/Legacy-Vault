@@ -113,3 +113,17 @@ export const RECOVERY_KEY = {
 /** zxcvbn minimum acceptable score (AUTH-2). */
 export const MIN_PASSWORD_SCORE = 3;
 export const MIN_PASSWORD_LENGTH = 12;
+
+/**
+ * Encrypted backup file, version 1 (docs/06_Cryptography.md §21, docs/19_Decision_Log.md
+ * Decision #33). Part of the file format, not tunables.
+ */
+export const BACKUP_FORMAT = {
+  magic: 'LVBK',
+  name: 'legacy-vault-backup',
+  version: 1,
+  hkdfInfo: 'legacy-vault/v1/backup-key',
+  maxHeaderBytes: 4096,
+  maxBytes: 64 * 1024 * 1024,
+  extension: '.lvbackup',
+} as const;

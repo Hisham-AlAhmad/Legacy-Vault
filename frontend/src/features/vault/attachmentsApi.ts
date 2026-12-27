@@ -12,10 +12,13 @@ import {
   plaintextSizeOf,
   prepareAttachment,
   type AttachmentContext,
+  type PreparedAttachment,
 } from '../../crypto/attachments';
 import type { ItemContext } from '../../crypto/items';
 import { api, apiStream, apiUploadBytes, ApiRequestError } from '../../lib/api/client';
 import type { AttachmentRecord, StorageUsage } from '../../lib/api/types';
+import { saveBlob } from '../../lib/saveBlob';
+import { withRateLimitRetry } from '../backup/rateLimit';
 import { reportAttachmentFailure, type IntegritySurface } from './integrityReporter';
 
 /** A file in a list. `filename`/`mimeType` are null only when the file failed its integrity check. */
@@ -89,6 +92,60 @@ function isRetryable(error: unknown): boolean {
 }
 
 /**
+ * Send the chunks of an upload that has already been declared, encrypting each just before it
+ * goes. After a failed chunk the server is asked how far it got and the upload continues
+ * from there, once. Also used by backup import, which declares in batches.
+ */
+export async function sendChunks(
+  prepared: PreparedAttachment,
+  { signal, onProgress }: { signal: AbortSignal; onProgress: (progress: UploadProgress) => void },
+): Promise<{ attachment: AttachmentRecord; storage: StorageUsage }> {
+  const id = prepared.attachmentId;
+  signal.throwIfAborted();
+  onProgress({ sentChunks: 0, totalChunks: prepared.chunkCount });
+
+  let index = 0;
+  let retried = false;
+
+  while (index < prepared.chunkCount) {
+    signal.throwIfAborted();
+    const chunk = await prepared.encryptChunk(index);
+
+    try {
+      const result = await withRateLimitRetry(() =>
+        apiUploadBytes<{ receivedChunk: number; attachment?: AttachmentRecord; storage?: StorageUsage }>(
+          `/attachments/${id}/chunks`,
+          chunk,
+          { 'X-Chunk-Index': String(index), 'X-Chunk-Total': String(prepared.chunkCount), 'X-Upload-Id': id },
+          { signal },
+        ),
+      );
+      index++;
+      retried = false;
+      onProgress({ sentChunks: index, totalChunks: prepared.chunkCount });
+
+      if (result.attachment && result.storage) {
+        return { attachment: result.attachment, storage: result.storage };
+      }
+    } catch (error) {
+      if (signal.aborted || retried || !isRetryable(error)) {
+        throw error;
+      }
+      // Resume: continue from what the server actually has (any fresh encryption of
+      // a chunk is equally valid, so the chunk is simply encrypted again).
+      retried = true;
+      const { attachment } = await api<{ attachment: AttachmentRecord }>('GET', `/attachments/${id}`, undefined, { signal });
+      if (attachment.status === 'complete') {
+        return { attachment, storage: (await fetchStorage()).storage };
+      }
+      index = attachment.receivedChunks;
+    }
+  }
+
+  throw new Error('Upload ended without completing.');
+}
+
+/**
  * Encrypt and upload one file (Decision #25): declare it (which reserves its size against
  * the quota on the server), then send each chunk in order, encrypting it only when it is
  * about to be sent. After a failed chunk the server is asked how far it got and the
@@ -117,46 +174,7 @@ export async function uploadAttachment(
       chunkCount: prepared.chunkCount,
     });
     declared = true;
-    signal.throwIfAborted();
-    onProgress({ sentChunks: 0, totalChunks: prepared.chunkCount });
-
-    let index = 0;
-    let retried = false;
-
-    while (index < prepared.chunkCount) {
-      signal.throwIfAborted();
-      const chunk = await prepared.encryptChunk(index);
-
-      try {
-        const result = await apiUploadBytes<{ receivedChunk: number; attachment?: AttachmentRecord; storage?: StorageUsage }>(
-          `/attachments/${id}/chunks`,
-          chunk,
-          { 'X-Chunk-Index': String(index), 'X-Chunk-Total': String(prepared.chunkCount), 'X-Upload-Id': id },
-          { signal },
-        );
-        index++;
-        retried = false;
-        onProgress({ sentChunks: index, totalChunks: prepared.chunkCount });
-
-        if (result.attachment && result.storage) {
-          return { attachment: result.attachment, storage: result.storage };
-        }
-      } catch (error) {
-        if (signal.aborted || retried || !isRetryable(error)) {
-          throw error;
-        }
-        // Resume: continue from what the server actually has (any fresh encryption of
-        // a chunk is equally valid, so the chunk is simply encrypted again).
-        retried = true;
-        const { attachment } = await api<{ attachment: AttachmentRecord }>('GET', `/attachments/${id}`, undefined, { signal });
-        if (attachment.status === 'complete') {
-          return { attachment, storage: (await fetchStorage()).storage };
-        }
-        index = attachment.receivedChunks;
-      }
-    }
-
-    throw new Error('Upload ended without completing.');
+    return await sendChunks(prepared, { signal, onProgress });
   } catch (error) {
     if (declared) {
       // Abort: frees the reservation now. Best effort — if this fails too, the server
@@ -204,21 +222,7 @@ export async function downloadAttachment(
     throw error;
   }
 
-  const blob = new Blob(parts, { type: 'application/octet-stream' });
-
-  const url = URL.createObjectURL(blob);
-  try {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = normalizeFilename(result.filename);
-    link.rel = 'noopener';
-    document.body.append(link);
-    link.click();
-    link.remove();
-  } finally {
-    // Give the browser a moment to start the download before the URL goes away.
-    setTimeout(() => URL.revokeObjectURL(url), 30_000);
-  }
+  saveBlob(new Blob(parts, { type: 'application/octet-stream' }), normalizeFilename(result.filename));
 }
 
 /** Soft delete (restorable for the undo window); returns the updated storage numbers. */
