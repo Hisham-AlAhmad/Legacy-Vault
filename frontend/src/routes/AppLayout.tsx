@@ -11,6 +11,7 @@ export function AppLayout() {
   const { t, i18n } = useTranslation('common');
   const { t: tDash } = useTranslation('dashboard');
   const { t: tVault } = useTranslation('vault');
+  const { t: tBackup } = useTranslation('backup');
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { clearMasterKey } = useVaultKey();
@@ -37,6 +38,7 @@ export function AppLayout() {
           <NavLink to="/dashboard">{tDash('title')}</NavLink>
           <NavLink to="/recipients">{tVault('nav')}</NavLink>
           <NavLink to="/trash">{tVault('trash.nav')}</NavLink>
+          <NavLink to="/backup">{tBackup('nav')}</NavLink>
           <NavLink to="/security">{tDash('security.title')}</NavLink>
         </nav>
         <div className="app-shell__actions">

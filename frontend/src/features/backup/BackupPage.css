@@ -1,0 +1,54 @@
+.backup-grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-4);
+}
+
+.backup-notes {
+  padding-inline-start: var(--space-4);
+}
+
+.backup-file {
+  min-block-size: 44px;
+  font: inherit;
+  color: var(--text-primary);
+  max-inline-size: 100%;
+}
+
+.backup-file:focus-visible,
+.backup-secret__option input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.backup-secret {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.backup-secret__option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+}
+
+.backup-names {
+  max-block-size: 12rem;
+  overflow-y: auto;
+  padding-inline-start: var(--space-4);
+}
+
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.backup-progress {
+  inline-size: 100%;
+}

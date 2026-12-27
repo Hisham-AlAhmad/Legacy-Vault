@@ -1,0 +1,48 @@
+{
+  "nav": "Backup",
+  "title": "Backup",
+  "intro": "Keep your own sealed copy of your vault, or add a backup to this account.",
+  "export": {
+    "title": "Download a backup",
+    "explain": "The file holds your recipients, messages and files, encrypted. It is built in this browser and never sent anywhere.",
+    "credentials": "It opens with the password or Recovery Key you have today. Changing either later does not change files you already downloaded.",
+    "excluded": "Not included: recently deleted entries, your emergency contact, and account settings such as two-step verification.",
+    "keepSafe": "Keep it somewhere safe. Anyone who has the file can try to guess your password.",
+    "password": "Your password",
+    "submit": "Download backup",
+    "working": "Reading and checking your vault. This can take a few minutes; keep this page open.",
+    "done": "Backup downloaded. Recipients: {{recipients}}, messages and collections: {{items}}, files: {{files}}."
+  },
+  "import": {
+    "title": "Restore from a backup",
+    "explain": "Everything in the file is added to this account and re-encrypted with your current keys. Nothing you already have is changed, so restoring the same file twice creates duplicates.",
+    "file": "Backup file (.lvbackup)",
+    "secretLegend": "Open the file with",
+    "withPassword": "Password",
+    "withRecoveryKey": "Recovery Key",
+    "password": "Password used when the file was made",
+    "recoveryKey": "Recovery Key that was current when the file was made",
+    "check": "Check file",
+    "checking": "Opening and checking the file…",
+    "found": "This backup was made on {{date}}.",
+    "counts": "Recipients: {{recipients}}, messages and collections: {{items}}, files: {{files}} ({{size}}).",
+    "emergency": "Your emergency contact is not part of a backup. Set it on the recipients page.",
+    "confirm": "Add to my vault",
+    "cancel": "Cancel",
+    "progressLabel": "Restore progress",
+    "progress": "Restored {{done}} of {{total}}. Keep this page open.",
+    "done": "Restore complete. {{total}} entries were added.",
+    "stopped": "The restore stopped after {{done}} of {{total}} entries. What was restored is complete and stays in your vault. Restoring the file again adds everything once more, so delete those entries first if you don't want duplicates."
+  },
+  "errors": {
+    "too_large": "This file is too large to be a Legacy Vault backup (limit 64 MB).",
+    "not_a_backup": "This is not a Legacy Vault backup file.",
+    "unsupported_version": "This backup was made by a version of Legacy Vault that this one can't read.",
+    "bad_recovery_key": "That Recovery Key has a typo. Check each group and try again.",
+    "wrong_secret": "The file did not open. Check the password or Recovery Key that was current when the file was made.",
+    "damaged": "This backup is damaged or has been altered. Nothing was added.",
+    "damagedEntry": "Part of your vault failed its integrity check, so no backup was made. Open your recipients to find the entry marked as damaged, then fix or delete it.",
+    "stale": "Your vault key needs recovery before you can make a backup. Sign out, sign in again and follow the Recovery Key steps.",
+    "quota": "There isn't enough free storage for the files in this backup. Nothing was added."
+  }
+}

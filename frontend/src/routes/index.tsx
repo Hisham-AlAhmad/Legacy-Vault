@@ -64,6 +64,8 @@ export const router = createBrowserRouter([
           // Preview as recipient (Decision #30) — its own chunk, like the file collections.
           { path: '/recipients/:recipientId/preview', lazy: () => import('../features/vault/preview/PreviewPage') },
           { path: '/trash', element: <TrashPage /> },
+          // Backup export/import (Decision #33) — its own chunk.
+          { path: '/backup', lazy: () => import('../features/backup/BackupPage') },
           { path: '/security', element: <SecurityPage /> },
         ],
       },
