@@ -48,7 +48,7 @@ Phase 2 exit criteria above are checked once, at the end of 2f.
 | **2c — Attachments & quota** | Chunked client-side-encrypted upload, encrypted filename/MIME, 10 MB server-side quota read from config (VAULT-7, NFR-3, Decision #19), download + decrypt, attachment delete; soft-delete undo window, restore action and the scheduled hard-purge job for recipients/items/files (`07_Database_Design.md` §Deletion strategy; the hand-over list is in `19_Decision_Log.md` Decision #18); `file_bundle` items; attachment keys following the content-key model (Decision #13). As built: per-attachment random keys under the Content-Wrap Key, 1 MiB chunk envelopes with index and total in the AAD, declare-then-chunk upload with the quota reserved up front, file collections, a 30-day Recently deleted list with restore and password-gated erase-now, hourly `vault:purge-deleted` (Decisions #21–#29; session log in `docs/progress/phase-2c.md`). | Done |
 | **2d — Preview** | "Preview as recipient" decrypting the actual stored ciphertext through the renderer the Phase 3 recipient access page will reuse (VAULT-8, `13_Delivery_Engine.md` §8); client-side GCM failures reported to the audit log as integrity events (`06_Cryptography.md` §9). As built: props-only `RecipientContentView` with an import boundary pinned by a test, `SanitizedHtml` as the only raw-HTML sink; an owner content source that re-fetches and decrypts every item and every file chunk with the previewed recipient as AAD context, showing damaged entries as "would not be delivered"; `POST /vault/integrity-events` (IDs and enumerated codes only, own rows only, 24 h dedup, request limit + daily event budget) fed from every decrypting screen (Decisions #30–#31; session log in `docs/progress/phase-2d.md`). | Done |
 | **2e — Dashboard** | `GET /dashboard` aggregate: check-in placeholder, recipients with status, items with per-item storage, storage vs. 10 MB, security score, trusted devices with revoke (DASH-1…6, CHECKIN-8 placeholder). As built: one aggregate of sealed data (the browser opens names and titles; a locked vault shows counts and a link), a derived recipient status (`ready` / `empty`; Phase 3 adds delivery states), per-item storage in attachment ciphertext bytes, a four-item security checklist, and an explicit "these are all my devices" review that lapses after 90 days (Decision #32; session log in `docs/progress/phase-2e.md`). | Done |
-| **2f — Export/import + Phase 2 exit review** | Encrypted backup export/import (VAULT-10, Flow 9, `06_Cryptography.md` §21–22); Phase 2 exit review including the raw-database-dump verification against `18_Threat_Model.md` scenario 1. | Next |
+| **2f — Export/import + Phase 2 exit review** | Encrypted backup export/import (VAULT-10, Flow 9, `06_Cryptography.md` §21–22); Phase 2 exit review including the raw-database-dump verification against `18_Threat_Model.md` scenario 1. As built: a browser-built, versioned `.lvbackup` file sealed under a key from the Master Key, password-gated export, add-only restore through the normal write paths with a quota preflight and a batch attachment declaration (Decision #33; session log and exit review in `docs/progress/phase-2f.md`). **Open: VAULT-3's "named" legacy — owner decision before Phase 3.** | Done |
 
 **Open items carried out of 2b** (not blockers for 2c, but they need an owner):
 
@@ -84,6 +84,12 @@ Phase 2 exit criteria above are checked once, at the end of 2f.
 - Recent `integrity.check_failed` entries are not shown on the dashboard (Decision #32);
   revisit with the Phase 4 audit-log viewer.
 - Repeat the browser check on the production build under the exact CSP at the 2f exit review.
+
+**Open items carried out of 2f** (details in `docs/progress/phase-2f.md` §5–6):
+
+- **Blocks Phase 3 until decided:** VAULT-3 describes a *named* legacy; no name is modelled
+  or built.
+- Verify the `.htaccess` headers on the real web server at deployment (Phase 4).
 
 ## Phase 3 — Automation
 

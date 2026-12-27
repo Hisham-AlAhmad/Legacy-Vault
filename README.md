@@ -16,7 +16,7 @@ ciphertext and wrapped keys; one audited code path (the delivery trigger) can un
 | `backend/` | Laravel 12 API (`app/Actions`, `app/Services/Crypto`, `app/DTOs`, …) |
 | `frontend/` | React 19 + TypeScript + Vite SPA (`src/crypto` is the security-critical core) |
 
-## Status: Phase 1 done · Phase 2 (Core) in progress — sub-phases 2a–2e done, 2f next
+## Status: Phase 1 done · Phase 2 (Core) sub-phases 2a–2f done — one open requirement (VAULT-3) before Phase 3
 
 Registration/login with the full client-side key hierarchy (Master Key, PDK/RDK wraps,
 Recovery Key), the Server Wrap Key mechanism end-to-end, TOTP 2FA + backup codes, trusted
@@ -79,6 +79,11 @@ sealed and are opened there; after a page reload the vault is locked, and the li
 instead of showing anything (`docs/19_Decision_Log.md` Decision #32). Details:
 [`docs/progress/phase-2e.md`](docs/progress/phase-2e.md).
 
+**2f — Backup and exit review** is done: the Backup page saves a sealed `.lvbackup` file and
+restores one into any account with the password or Recovery Key that was current when it
+was made. The raw-database-dump check against threat scenario 1 passed. Details:
+[`docs/progress/phase-2f.md`](docs/progress/phase-2f.md).
+
 ## Local development (Windows / XAMPP)
 
 Prereqs: PHP 8.2+ (production target 8.3+, `docs/14_Deployment.md`) with `sodium`, `zip`,
@@ -120,13 +125,13 @@ If port 8000 is taken, run the API elsewhere and point the proxy at it:
 ### Tests
 
 ```sh
-# Backend (92 tests — crypto vectors incl. cross-language sealed-field, vault-item and
+# Backend (126 tests — crypto vectors incl. cross-language sealed-field, vault-item and
 # attachment vectors, auth flows, the Phase 1 exit-criterion lifecycle, recipients /
 # emergency contact / vault unlock, vault items, attachments + quota + chunk sequencing,
 # restore / erase / scheduled purge with a frozen clock, locale parity)
 cd backend && php -d extension=sodium -d extension=zip vendor/phpunit/phpunit/phpunit
 
-# Frontend (93 tests — Argon2id reference KAT, wrap/unwrap round trips, tamper tests,
+# Frontend (157 tests — Argon2id reference KAT, wrap/unwrap round trips, tamper tests,
 # sealed-field tests, vault item round trip / tamper / wrong-context / key rotation,
 # attachment chunk round trip / reorder / drop / truncate / tamper / cross-language vector,
 # rich-text sanitizer allow-list, Recovery Key checksum, en/ar locale parity)
@@ -137,5 +142,5 @@ npm run build && npm run lint
 ## Working method
 
 One phase at a time (`docs/17_Roadmap.md`), docs updated in the same change as any
-implementation drift (`AI_RULES.md` #9). Next up: **Phase 2f — Export/import and the Phase 2 exit review**
-(start from [`docs/progress/phase-2e.md`](docs/progress/phase-2e.md); the session handoff note is kept locally and is not in git).
+implementation drift (`AI_RULES.md` #9). Next up: **the VAULT-3 decision, then Phase 3 — Automation**
+(start from [`docs/progress/phase-2f.md`](docs/progress/phase-2f.md); the session handoff note is kept locally and is not in git).

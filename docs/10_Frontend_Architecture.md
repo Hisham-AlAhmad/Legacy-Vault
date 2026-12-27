@@ -186,6 +186,14 @@ server in sync.
   every decrypting API module; dedup per fingerprint per tab, batched, fire-and-forget
   (Decision #31).
 
+## 7c. Backup (Phase 2f)
+
+`crypto/backup.ts` knows only the file container (`06_Cryptography.md` §21).
+`features/backup/` owns the meaning: a strict manifest schema, `decryptVault()` (the one
+decrypt-and-validate pass used by export and import), the export and import
+orchestration, and the `/backup` page (lazy route, i18n namespace `backup`)
+(`19_Decision_Log.md` Decision #33).
+
 ## 8. Accessibility implementation notes
 
 Built on shadcn/ui primitives (Radix under the hood) specifically because they ship correct

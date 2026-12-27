@@ -24,7 +24,11 @@ dump, a misconfigured backup exposure, a leaked mysqldump file) does not include
 by necessity, `06_Cryptography.md` §15), check-in timing metadata, audit log metadata, and
 for attachments their count, exact sizes and filename lengths (needed for the server-side
 quota — `19_Decision_Log.md` Decision #24; filenames and MIME types themselves are
-encrypted). This is a real exposure, just not vault content — stated plainly rather than
+encrypted). It also shows the shape of the vault (Phase 2 exit review): how many
+recipients, items and files there are, item types and order, delivery methods, the
+emergency-contact flag, timestamps, the length of each ciphertext (so roughly how long a
+name, title or message is), and session and device records (IP address, browser).
+This is a real exposure, just not vault content — stated plainly rather than
 glossed over. A leak of the attachment directory exposes the same sizes and nothing more:
 the files are named by server-generated UUIDs and contain only ciphertext.
 

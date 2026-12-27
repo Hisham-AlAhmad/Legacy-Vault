@@ -32,8 +32,8 @@ finalized; a partial-registration record expires after 24h and is purged (see
 2. Form: name, relationship, phone, optional email, preferred delivery method(s) checkboxes
    (push doesn't apply to recipients — push is for the account owner only; recipient methods
    are email / SMS / link).
-3. Recipient saved (recipient records are not encrypted with the vault key — see
-   `07_Database_Design.md` §recipients — but content addressed to them is).
+3. Recipient saved (name and relationship are sealed with a key derived from the vault key;
+   email and phone stay readable for delivery — `07_Database_Design.md` §recipients).
 4. User selects a recipient → "Write content."
 5. Rich text editor + attachment upload. On save:
    a. Client encrypts the item content with a per-item content key.
