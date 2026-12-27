@@ -148,8 +148,8 @@ never a surprise.
    file, shows what it found, and on confirmation adds it to the account, re-encrypted under
    the current keys. Nothing existing is changed; the file is never uploaded as such.
 3. Edge cases: wrong secret or damaged file → nothing is written. Not enough storage →
-   nothing is written. A network failure part-way → what was restored stays, and the screen
-   says how far it got (Decision #33).
+   nothing is written. A network failure part-way → what was added stays, possibly without
+   its files (they go last); the screen says so and how far it got (Decision #33).
 
 ## Flow 10 — Trusted devices & session management
 

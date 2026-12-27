@@ -1187,8 +1187,10 @@ request.
   declaration). Without it the 20-uploads-per-hour limit would strand any import with more
   than 20 files. Chunks then use the normal chunk endpoint.
 - The browser waits and retries on `429`. If something fails part-way, what was written
-  stays (it is complete and valid), unfinished uploads are discarded, and the screen says
-  how far it got.
+  stays, unfinished uploads are discarded, and the screen says how far it got. Files are
+  uploaded after all recipients and items exist, so messages and collections may be left
+  **without their files**; the screen says that and advises deleting what was added before
+  restoring again. Leaving the page during a restore asks for confirmation.
 
 **Limits:** limiter `backup` 10/hour/user (export and preflight together); limiter
 `backup-declare` 30/hour/user for the batch declaration. The second lets an authenticated

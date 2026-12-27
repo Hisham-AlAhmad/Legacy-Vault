@@ -396,8 +396,13 @@ payload = manifest length (4) ‖ manifest JSON (UTF-8) ‖ attachment files, co
           the order the manifest lists them, each exactly its size_bytes (§12 format)
 ```
 
-- Header: `format` (`"legacy-vault-backup"`), `version`, `created_at`, `user_id`, and
-  `password` / `recovery`, each `{ ciphertext, nonce, kdf_salt }` (base64) as stored.
+- Header: `format` (`"legacy-vault-backup"`), `version`, `createdAt`, `userId`, and
+  `password` / `recovery`, each `{ ciphertext, nonce, kdfSalt }` (base64) as stored.
+- Manifest (strict: unknown keys are rejected):
+  `{ recipients: [ { id, nameEnc, relationshipEnc, email, phone, preferredMethods, items:
+  [ { id, itemType, titleEnc, contentEnc, contentKeyWrapped, aadVersion, attachments:
+  [ { id, filenameEnc, mimeTypeEnc, attachmentKeyWrapped, sizeBytes, chunkCount,
+  aadVersion } ] } ] } ] }`. IDs are those of the source account; items are in delivery order.
 - **Backup Key** = HKDF-SHA256(ikm = Master Key, salt = empty,
   info = `"legacy-vault/v1/backup-key"`, 32 bytes).
 - KDF parameters are those of §6 for version 1 and are never read from the file.

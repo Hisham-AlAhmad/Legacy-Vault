@@ -32,7 +32,11 @@
     "progressLabel": "Restore progress",
     "progress": "Restored {{done}} of {{total}}. Keep this page open.",
     "done": "Restore complete. {{total}} entries were added.",
-    "stopped": "The restore stopped after {{done}} of {{total}} entries. What was restored is complete and stays in your vault. Restoring the file again adds everything once more, so delete those entries first if you don't want duplicates."
+    "stopped": "The restore stopped after {{done}} of {{total}} entries. What was added stays in your vault, but files are added last, so some messages or file collections may be missing their files. Delete what was added, then restore the file again.",
+    "leaveTitle": "Leave while restoring?",
+    "leaveBody": "The restore carries on if you leave this page, but you won't see its progress or whether it finished.",
+    "stay": "Stay here",
+    "leave": "Leave"
   },
   "errors": {
     "too_large": "This file is too large to be a Legacy Vault backup (limit 64 MB).",

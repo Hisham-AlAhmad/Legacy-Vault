@@ -60,7 +60,10 @@ placed in every sensitive field (recipient name and relationship, message title 
 collection title, filename, file bytes, MIME type), both passwords and the Recovery Key — in
 UTF-8, lower case, UTF-16, hex and base64.
 
-- **Result: no hit anywhere.**
+- **Result: no hit anywhere.** A first version of the search skipped forms shorter than
+  8 bytes, so the recipient name and message title had not been looked for as plain text.
+  It was corrected, given a control that plants every marker and requires it to be found,
+  and rerun on the same files.
 - Control: recipient and account email **were** found in the database (documented exposure),
   so the search was reading real data. Neither appears in the export file, the attachment
   files or the log.
@@ -89,7 +92,8 @@ records). Nothing changed in the code; `18` now says so.
 
 ## 6. Limitations and deferred work
 
-- A restore that fails part-way keeps what it wrote; there is no resume, and running it again
+- A restore that fails part-way keeps what it wrote, and since files are uploaded last, some
+  messages or collections may lack their files. There is no resume, and running it again
   duplicates. No rollback, because deleting recipients needs the password and leaves them in
   Recently deleted.
 - The whole file is held in memory while it is checked (≤ 64 MiB).

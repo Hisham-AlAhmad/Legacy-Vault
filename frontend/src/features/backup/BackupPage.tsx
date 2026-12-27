@@ -5,9 +5,11 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { useBlocker } from 'react-router-dom';
 import { Alert } from '../../components/Alert';
 import { Button } from '../../components/Button';
 import { Card } from '../../components/Card';
+import { Dialog } from '../../components/Dialog';
 import { Input } from '../../components/Input';
 import { BackupFileError } from '../../crypto/backup';
 import { BACKUP_FORMAT } from '../../crypto/constants';
@@ -155,6 +157,8 @@ function ImportCard({ userId }: { userId: number }) {
   const [state, setState] = useState<ImportState>({ step: 'choose' });
   const [error, setError] = useState<string | null>(null);
   useLeaveWarning(state.step === 'writing');
+  // In-app links don't fire beforeunload; without this the outcome would be lost unseen.
+  const blocker = useBlocker(state.step === 'writing');
 
   const reset = () => {
     setFile(null);
@@ -301,6 +305,18 @@ function ImportCard({ userId }: { userId: number }) {
           <p>{t('import.progress', { ...state.progress })}</p>
         </div>
       ) : null}
+
+      <Dialog open={blocker.state === 'blocked'} title={t('import.leaveTitle')} onClose={() => blocker.reset?.()}>
+        <p>{t('import.leaveBody')}</p>
+        <div className="backup-actions">
+          <Button onClick={() => blocker.reset?.()} autoFocus>
+            {t('import.stay')}
+          </Button>
+          <Button variant="ghost" onClick={() => blocker.proceed?.()}>
+            {t('import.leave')}
+          </Button>
+        </div>
+      </Dialog>
     </Card>
   );
 }
