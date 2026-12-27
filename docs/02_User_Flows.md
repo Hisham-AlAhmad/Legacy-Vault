@@ -139,10 +139,17 @@ never a surprise.
 
 ## Flow 9 — Export / import backup
 
-1. Export: client bundles encrypted vault items + wrapped keys + recipient metadata into a
-   single file, still encrypted, downloadable by the user.
-2. Import: user uploads the bundle on a new/restored account, provides password or Recovery
-   Key to unwrap, client re-encrypts and re-uploads under the current account's key hierarchy.
+1. Export: with the vault unlocked, the user enters their password. The browser reads and
+   checks everything, bundles the encrypted items and files, recipient details and wrapped
+   keys into one sealed `.lvbackup` file, and downloads it. The screen states what is not
+   included (recently deleted, emergency contact, account settings).
+2. Import: on a new or existing account the user picks the file and gives the password **or**
+   Recovery Key that was current when it was made. The browser opens and checks the whole
+   file, shows what it found, and on confirmation adds it to the account, re-encrypted under
+   the current keys. Nothing existing is changed; the file is never uploaded as such.
+3. Edge cases: wrong secret or damaged file → nothing is written. Not enough storage →
+   nothing is written. A network failure part-way → what was restored stays, and the screen
+   says how far it got (Decision #33).
 
 ## Flow 10 — Trusted devices & session management
 

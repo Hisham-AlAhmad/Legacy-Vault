@@ -1127,3 +1127,83 @@ only counts and byte sizes the server already stores in the clear for quota and 
 
 **What changes:** `01` (DASH-1…6 notes), `07` (`users.devices_reviewed_at`), `08`
 (`GET /dashboard`, `POST /auth/sessions/reviewed`), `05` §17 (event type), `17` roadmap.
+
+---
+
+## Decision #33 — Encrypted backup: a browser-built file sealed under the Master Key, restored through the normal write paths ✅
+
+**Context:** VAULT-10, Flow 9 and `06` §21–22 say what a backup holds but leave open the file
+format, who may export, how import writes into an account, what is left out, and what happens
+to a file that someone else crafted. One constraint shapes the import: item and attachment
+AAD binds the **server-assigned recipient ID** (Decisions #15, #21), so content cannot be
+re-encrypted for a new recipient until that recipient exists. Import therefore cannot be one
+request.
+
+**Decided — export:**
+- **The browser builds the file.** It reads the vault through the existing endpoints and
+  decrypts every value once. A damaged entry stops the export (and is reported as usual,
+  Decision #31); a backup that silently misses something is worse than none.
+- **Step-up.** `POST /backup/export` (replacing the unshipped `GET`) takes the password and is
+  the only new way to obtain the **recovery-wrapped** Master Key copy alongside the
+  password-wrapped one. A stolen session alone cannot fetch either for offline guessing
+  (same reasoning as Decision #12). The SWK-wrapped copy is never included.
+- The browser then checks that the password-wrapped copy really opens with that password and
+  yields the Master Key it is holding, so a stale wrap (after a password reset) cannot
+  produce an unopenable file.
+- **Contents:** live recipients (sealed name and relationship, email, phone, delivery
+  methods), their live items and completed attachments, as the ciphertext already stored.
+  **Left out:** recently deleted entries, unfinished uploads, the emergency contact, and
+  everything about the account itself (sign-in, 2FA, sessions, history). The screen says so.
+
+**Decided — file format, version 1** (`.lvbackup`; layout in `06` §21):
+- Cleartext header: format name, version, creation time, the old user ID (needed to rebuild
+  AAD) and the two wrapped Master Key copies with their salts.
+- Everything else — including recipients' email and phone, which the database holds in
+  plaintext — is one AES-256-GCM ciphertext under a **Backup Key** = HKDF-SHA256(Master Key,
+  info `"legacy-vault/v1/backup-key"`), with the exact header bytes as AAD. A stolen file
+  therefore exposes less than a stolen database, and allows the same offline password
+  guessing as one.
+- The KDF parameters are **implied by the version**, never read from the file.
+- Size cap 64 MiB; export refuses to write a file that import would refuse.
+- A file opens with the password or the Recovery Key that was current **when it was made**;
+  changing either later does not change old files. The screen says so.
+
+**Decided — import:**
+- The file is hostile input: size cap before parsing, strict schema, unknown versions
+  rejected. **Every** value is decrypted and validated against the same limits as the normal
+  forms before the first write, so a wrong secret or a damaged file writes nothing. Bodies are
+  sanitized again. Decryption failures here are **not** reported to
+  `/vault/integrity-events` — the IDs are not the account's rows.
+- Import **adds**; it never overwrites or merges. Every recipient, item and attachment gets a
+  new ID, new keys and new nonces under the **current** Master Key. Importing the same file
+  twice gives duplicates. `encrypted_keys` is not touched: the current account already has
+  its three copies (this replaces `06` §22's wording about re-creating the SWK copy).
+- Recipients and items go through the existing create endpoints, so the existing Form
+  Requests and limits apply unchanged.
+- `POST /backup/import` is a preflight: it receives counts and the total attachment size,
+  refuses with `QUOTA_EXCEEDED` before anything is written, and records the audit event.
+- Attachments are declared in batches through `POST /backup/import/attachments` (at most 100
+  per request, one transaction each, the same quota, ID and per-item checks as a single
+  declaration). Without it the 20-uploads-per-hour limit would strand any import with more
+  than 20 files. Chunks then use the normal chunk endpoint.
+- The browser waits and retries on `429`. If something fails part-way, what was written
+  stays (it is complete and valid), unfinished uploads are discarded, and the screen says
+  how far it got.
+
+**Limits:** limiter `backup` 10/hour/user (export and preflight together); limiter
+`backup-declare` 30/hour/user for the batch declaration. The second lets an authenticated
+user declare up to 3,000 files an hour, above the 20 of the ordinary upload path; the storage
+quota, which also counts deleted files awaiting purge, is what bounds storage.
+
+**Audit:** `backup.exported`, `backup.export_failed`, `backup.import_started` — counts and
+byte sizes only.
+
+**Alternatives considered:** a server-built bundle (the server would assemble large responses
+on shared hosting and still could not add anything it cannot read); a passphrase of its own
+for the file (one more secret to lose, and the point is that the existing two work); one
+all-or-nothing import request (impossible without removing the recipient ID from AAD, which
+would weaken the swap protection of Decision #15); raising the general upload limit (it would
+loosen it for everything, not just import).
+
+**What changes:** `01` (VAULT-10 note), `02` (Flow 9), `05` §7 and §17, `06` §21–22, `08`
+(backup endpoints), `17` roadmap.

@@ -102,6 +102,8 @@ the crypto: authentication, session handling, web-layer defenses, and operationa
 | General authenticated API | 120/min per user, generous but present, to blunt scripted abuse |
 | Step-up re-auth inside a session (vault unlock, recipient deletion, emergency-contact removal, erase-now) | 10/min per user, shared across those endpoints, so a stolen session can't use them to guess the password (Phase 2a) |
 | File upload | 20 declared uploads/hour per user (limiter `uploads`); the declared size is reserved against the remaining quota before any content byte is accepted. Chunk requests fall under the general tier |
+| Backup export and import preflight (Phase 2f) | 10/hour per user (limiter `backup`); export also requires the password |
+| Backup attachment batch declaration (Phase 2f) | 30 requests/hour per user (limiter `backup-declare`), at most 100 files each, same quota and per-item checks as a single upload (Decision #33) |
 | Integrity-event reports (`POST /vault/integrity-events`, Phase 2d) | 30 requests/hour per user (limiter `integrity-reports`), at most 10 events per request, and a budget of 50 *recorded* events per user per 24 h; a repeat of the same failure within 24 h is dropped (`19_Decision_Log.md` Decision #31) |
 
 ## 8. SQL injection
@@ -229,7 +231,8 @@ enumerated codes only, never text — `06_Cryptography.md` §9, Decision #31),
 emergency-contact change, check-in, all check-in-engine state
 transitions, delivery trigger and each per-recipient delivery, session revocation and the
 owner's "I reviewed my devices" confirmation (`session.devices_reviewed`, no metadata —
-Decision #32), admin actions. Each row: `user_id`, `actor_type` (user/system/emergency_contact/admin), `event_type`,
+Decision #32), backup export (success and refused password) and import start (counts and
+sizes only — Decision #33), admin actions. Each row: `user_id`, `actor_type` (user/system/emergency_contact/admin), `event_type`,
 `metadata` (JSON, no secrets), `ip_address`, `created_at`. Retained minimum 1 year (`NFR-4`),
 never hard-deleted even if the account is deleted (retained per §21 data-retention policy,
 anonymized to remove PII beyond what's needed for a legal/abuse record).

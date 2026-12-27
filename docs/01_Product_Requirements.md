@@ -40,7 +40,7 @@ Each requirement is tagged `MUST` (v1 blocking), `SHOULD` (v1 target, can slip t
 | VAULT-7 | Attachment limit: 10 MB total per user (v1) — larger allowances may come later via subscription or one-time payment | MUST | 2 |
 | VAULT-8 | User can preview exactly what a recipient will see before saving | MUST | 2 |
 | VAULT-9 | User can edit or delete vault content at any time while alive | MUST | 2 |
-| VAULT-10 | User can export an encrypted backup and re-import it | SHOULD | 2 |
+| VAULT-10 | User can export an encrypted backup and re-import it (format and limits: Decision #33) | SHOULD | 2 |
 
 ## 4. Check-In System
 

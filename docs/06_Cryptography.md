@@ -381,18 +381,42 @@ Key is already unwrapped in-session; it's simply re-wrapped with a new PDK.
 
 ## 21. Exporting backup
 
-Bundle contains: ciphertext items/attachments, wrapped key material (password- and
-recovery-wrapped copies — **not** the SWK-wrapped copy, which is meaningless/dangerous outside
-the server context and is excluded from exports), recipient metadata. The bundle itself is
-additionally wrapped for transport, so a stolen export file is no more exposed than the
-database itself.
+Built in the browser (`19_Decision_Log.md` Decision #33). Bundle contains: ciphertext
+items and attachments, sealed recipient fields, recipient routing details, and the password-
+and recovery-wrapped copies of the Master Key — **never** the SWK-wrapped copy, which is
+meaningless and dangerous outside the server.
+
+**File format, version 1** (`.lvbackup`, integers big-endian):
+
+```
+"LVBK" (4) ‖ version 0x01 (1) ‖ header length (4) ‖ header JSON (UTF-8)
+‖ nonce (12) ‖ AES-256-GCM(Backup Key, payload, AAD = every byte before the nonce) ‖ tag (16)
+
+payload = manifest length (4) ‖ manifest JSON (UTF-8) ‖ attachment files, concatenated in
+          the order the manifest lists them, each exactly its size_bytes (§12 format)
+```
+
+- Header: `format` (`"legacy-vault-backup"`), `version`, `created_at`, `user_id`, and
+  `password` / `recovery`, each `{ ciphertext, nonce, kdf_salt }` (base64) as stored.
+- **Backup Key** = HKDF-SHA256(ikm = Master Key, salt = empty,
+  info = `"legacy-vault/v1/backup-key"`, 32 bytes).
+- KDF parameters are those of §6 for version 1 and are never read from the file.
+- Maximum file size 64 MiB.
+
+The outer layer hides what the database keeps in plaintext (recipients' email and phone), so
+a stolen export file is no more exposed than the database itself. Like a database leak, it
+allows offline guessing of the password against the wrapped Master Key; the Argon2id cost
+(§6) and the password policy are the defence. A file opens with the password or Recovery Key
+that was current when it was made.
 
 ## 22. Importing backup
 
-Reverses §21: user unwraps with password or Recovery Key client-side, re-encrypts under the
-current account's active key hierarchy (fresh content keys), re-establishes the SWK-wrapped
-copy via the same registration-time envelope mechanism (§5) against the *current* account's
-server relationship, not the old one.
+Reverses §21 in the browser: derive the PDK (password) or RDK (Recovery Key), unwrap the old
+Master Key from the header, derive the Backup Key, open the payload, then decrypt and
+validate **every** value before writing anything. Each recipient, item and attachment is then
+re-encrypted under the **current** account's Master Key with new IDs, new random keys and new
+nonces, bound by AAD to the new user and recipient IDs. `encrypted_keys` is not touched: the
+current account already holds its own three copies. Import adds content; it never overwrites.
 
 ## 23. Future key rotation
 

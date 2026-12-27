@@ -72,8 +72,9 @@ fewer partially-authenticated intermediate state to secure.
 | DELETE `/emergency-contact` | Remove emergency contact (step-up: `password` in body; Phase 2a) |
 | GET `/emergency-contact/confirm/{token}` **(Signed-link, Public)** | Emergency contact confirms user is alive |
 | GET `/delivery/access/{token}` **(Signed-link, Public)** | Recipient views delivered content |
-| GET `/backup/export` | Export encrypted backup |
-| POST `/backup/import` | Import encrypted backup |
+| POST `/backup/export` | Step-up: release the wrapped Master Key copies for a browser-built backup (Phase 2f) |
+| POST `/backup/import` | Preflight an import: quota check and audit (Phase 2f) |
+| POST `/backup/import/attachments` | Declare a batch of imported attachments (Phase 2f) |
 | GET `/admin/users` **(Admin)** | Support/abuse tooling |
 | POST `/admin/users/{id}/suspend` **(Admin)** | Suspend an account |
 
@@ -180,6 +181,42 @@ fewer partially-authenticated intermediate state to secure.
 - **DELETE body:** `{ "password": string }` — step-up, because with no emergency contact a
   missed grace period goes straight to delivery (`11_CheckIn_Engine.md` §6). `404
   EMERGENCY_CONTACT_NOT_FOUND` if none is set. **Audit:** `emergency_contact.removed`.
+
+### Backup (Phase 2f — Decision #33)
+
+All three: Sanctum session, CSRF header, active account. The backup file itself is built and
+opened in the browser (`06_Cryptography.md` §21–22); the server never receives it.
+
+#### POST `/backup/export`
+
+- **Request body:** `{ "password": string }`.
+- **Response:** `200`, `{ "password_wrapped_master_key": WrappedKey,
+  "recovery_wrapped_master_key": WrappedKey }`, each `{ key_type, ciphertext, nonce,
+  kdf_salt, wrap_version }`. Never the server-wrapped copy.
+- **Errors:** `401 INVALID_CREDENTIALS`, `429 RATE_LIMITED`.
+- **Rate limit:** `backup`, 10/hour/user (shared with the preflight).
+- **Audit:** `backup.exported` (`recipient_count`, `item_count`, `attachment_count`) /
+  `backup.export_failed`.
+
+#### POST `/backup/import`
+
+- **Request body:** `{ "recipient_count": int ≥ 0, "item_count": int ≥ 0,
+  "attachment_count": int ≥ 0, "attachment_bytes": int ≥ 0 }` (ciphertext bytes).
+- **Response:** `200 { "storage": StorageDto }`. Reserves nothing.
+- **Errors:** `413 QUOTA_EXCEEDED` when `attachment_bytes` doesn't fit,
+  `422 VALIDATION_FAILED`, `429 RATE_LIMITED`.
+- **Audit:** `backup.import_started` (the three counts and `size_bytes`).
+
+#### POST `/backup/import/attachments`
+
+- **Request body:** `{ "attachments": [ { "item_id": uuid, …the fields of a single upload
+  declaration… } ] }`, 1–100 entries.
+- **Response:** `201 { "storage": StorageDto }`. All entries are declared or none.
+- **Errors:** as for a single declaration (`404 NOT_FOUND` if any `item_id` is not the
+  caller's live item, `409 ATTACHMENT_ID_CONFLICT`, `403 ATTACHMENT_LIMIT_REACHED`,
+  `413 QUOTA_EXCEEDED`, `422 VALIDATION_FAILED`).
+- **Rate limit:** `backup-declare`, 30/hour/user. Chunks go to
+  `POST /attachments/{uuid}/chunks` as usual.
 
 ### POST `/vault/unlock` (Phase 2a)
 
