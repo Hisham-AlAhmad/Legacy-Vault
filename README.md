@@ -16,7 +16,7 @@ ciphertext and wrapped keys; one audited code path (the delivery trigger) can un
 | `backend/` | Laravel 12 API (`app/Actions`, `app/Services/Crypto`, `app/DTOs`, …) |
 | `frontend/` | React 19 + TypeScript + Vite SPA (`src/crypto` is the security-critical core) |
 
-## Status: Phase 1 done · Phase 2 (Core) sub-phases 2a–2f done — one open requirement (VAULT-3) before Phase 3
+## Status: Phase 1 done · Phase 2 (Core) done · Phase 3 (Automation) next
 
 Registration/login with the full client-side key hierarchy (Master Key, PDK/RDK wraps,
 Recovery Key), the Server Wrap Key mechanism end-to-end, TOTP 2FA + backup codes, trusted
@@ -142,5 +142,5 @@ npm run build && npm run lint
 ## Working method
 
 One phase at a time (`docs/17_Roadmap.md`), docs updated in the same change as any
-implementation drift (`AI_RULES.md` #9). Next up: **the VAULT-3 decision, then Phase 3 — Automation**
+implementation drift (`AI_RULES.md` #9). Next up: **Phase 3 — Automation**
 (start from [`docs/progress/phase-2f.md`](docs/progress/phase-2f.md); the session handoff note is kept locally and is not in git).

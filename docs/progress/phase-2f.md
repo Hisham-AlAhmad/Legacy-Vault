@@ -80,15 +80,13 @@ records). Nothing changed in the code; `18` now says so.
 - Build a multi-recipient legacy, preview it accurately: met (2a–2e suites and browser runs).
 - Unreadable from a raw database dump: met, above.
 - VAULT-1…2, 4…10, DASH-1…6 (1 a placeholder), CHECKIN-8 (placeholder), NFR-3: shipped.
-- **VAULT-3 is not met as written** — see §5.
+- VAULT-3: met as reworded by Decision #34 (see §5).
 
 ## 5. Open questions for the owner
 
-- **VAULT-3** says a user can create a "legacy" — a *named* collection of recipients and
-  content. No document models that name and nothing implements it: each account has exactly
-  one unnamed vault. Either amend the requirement ("the account's vault is the legacy") or
-  add a name (and decide whether it is encrypted and whether there can be more than one).
-  This should be settled before Phase 3 starts (`AI_RULES.md` #15).
+- None. The review found that VAULT-3 asked for a *named* legacy that nothing modelled; the
+  owner decided the account's vault is the legacy, unnamed (Decision #34, 2026-12-27). With
+  that, Phase 2 is complete.
 
 ## 6. Limitations and deferred work
 

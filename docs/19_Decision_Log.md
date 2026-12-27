@@ -1209,3 +1209,19 @@ loosen it for everything, not just import).
 
 **What changes:** `01` (VAULT-10 note), `02` (Flow 9), `05` §7 and §17, `06` §21–22, `08`
 (backup endpoints), `17` roadmap.
+
+---
+
+## Decision #34 — A "legacy" is the account's vault; it has no name ✅
+
+**Context:** VAULT-3 asked for a "legacy", a *named* collection of recipients and content. No
+document modelled the name and nothing implemented it (found in the Phase 2 exit review).
+
+**Decided (owner, 2026-12-27):** each account has exactly one legacy, which is its vault: all
+of its recipients and what is addressed to them. It is not named. VAULT-3 is reworded.
+
+**Alternatives considered:** a name for the single vault (changes nothing anyone receives);
+several named legacies (a new level in the data model, the AAD and the Phase 3 delivery rules,
+with no stated need). Either can be added later without re-encrypting content.
+
+**What changes:** `01` (VAULT-3), `17` roadmap. No code.

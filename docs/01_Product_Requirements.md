@@ -33,7 +33,7 @@ Each requirement is tagged `MUST` (v1 blocking), `SHOULD` (v1 target, can slip t
 |----|---|---|---|
 | VAULT-1 | All vault content (messages, files, metadata subject to `06_Cryptography.md` §Metadata Encryption) is encrypted client-side before it ever reaches the network | MUST | 1–2 |
 | VAULT-2 | User receives a Recovery Key at signup and must acknowledge saving it before proceeding | MUST | 1 |
-| VAULT-3 | User can create a "legacy" (a named collection of recipients + content) | MUST | 2 |
+| VAULT-3 | User can build a "legacy": the account's recipients and the content addressed to each (one per account, unnamed — Decision #34) | MUST | 2 |
 | VAULT-4 | User can add recipients: name, relationship, phone, optional email, preferred delivery methods | MUST | 2 |
 | VAULT-5 | Each recipient's content is independently encrypted and inaccessible to any other recipient | MUST | 2 |
 | VAULT-6 | Supported content types: rich text, images, PDF, Word docs, ZIP, audio, video, links | MUST | 2 |
