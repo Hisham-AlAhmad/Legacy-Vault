@@ -42,6 +42,9 @@ const { ImportInterruptedError, readBackup, writeBackup } = await import('./impo
 const { VaultEntryError } = await import('./vaultContents');
 const { withRateLimitRetry } = await import('./rateLimit');
 
+// Most cases run Argon2id at full cost (64 MiB), which outlasts the default limit on a busy machine.
+vi.setConfig({ testTimeout: 60_000 });
+
 const PASSWORD = 'quiet lantern orbits 42 mango';
 const STAMP = '2026-12-27T10:00:00Z';
 const ALICE = 4;

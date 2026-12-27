@@ -184,10 +184,15 @@ describe('loadOwnerPreview', () => {
     const { content } = await loadOwnerPreview(masterKey, USER, LAYLA, 'Layla');
 
     expect(content.entries.map((e) => e.status)).toEqual(['damaged', 'damaged']);
-    expect(reportItemFailure.mock.calls.map(([e, id]) => [e.part, id])).toEqual([
-      ['item.key', a.id],
-      ['item.key', b.id],
-    ]);
+    // Entries are opened concurrently, so the two reports can arrive in either order.
+    const reports = reportItemFailure.mock.calls.map(([e, id]) => [e.part, id]);
+    expect(reports).toHaveLength(2);
+    expect(reports).toEqual(
+      expect.arrayContaining([
+        ['item.key', a.id],
+        ['item.key', b.id],
+      ]),
+    );
   });
 
   it("does not open another recipient's item as this recipient's", async () => {
